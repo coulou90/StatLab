@@ -134,21 +134,30 @@ statlab/
 ├── requirements.txt
 ├── Dockerfile
 ├── docker-compose.yml
-├── .env
-├── statlab/
+├── .env (ignoré par Git)
+├── statlab/                     # Configuration du projet
 │   ├── settings.py
 │   ├── urls.py
-│   └── ...
-└── stats/
-    ├── models.py
-    ├── views.py
-    ├── forms.py
-    ├── utils.py
+│   ├── asgi.py / wsgi.py
+│   └── __init__.py
+└── stats/                       # Application principale
+    ├── models.py                # DataSeries
+    ├── forms.py                 # DataInputForm, SaveSeriesForm
+    ├── views.py                 # index, export_csv, import_csv, etc.
+    ├── api_views.py             # endpoints REST
+    ├── serializers.py           # pour l’API
+    ├── utils.py                 # parse_data, compute_freq_table, validate_data
     ├── templates/
+    │   ├── base.html            # squelette (thème, notifications)
+    │   ├── index.html           # page principale
+    │   └── series_list.html     # liste des séries (optionnel)
     ├── static/
-    ├── tests/
-    └── ...
-
+    │   ├── css/style.css        # styles cyberpunk
+    │   └── js/export.js         # export PDF/PNG
+    ├── tests/                   # tests unitaires
+    │   ├── test_utils.py
+    │   └── test_views.py
+    └── migrations/
 Améliorations possibles
 Support des variables quantitatives continues (histogrammes).
 
