@@ -2,109 +2,91 @@
 {% block content %}
 <div class="row">
     <div class="col-md-4">
-        <div class="card cyber-card mb-4">
-            <div class="card-header cyber-header"> SAISIE DES DONNÉES </div>
+        <div class="card mb-4">
+            <div class="card-header"> Saisie des données</div>
             <div class="card-body">
                 <form method="post" id="dataForm">
                     {% csrf_token %}
                     {{ form.as_p }}
-                    <button type="submit" class="btn btn-cyber w-100"> CALCULER</button>
+                    <button type="submit" class="btn btn-primary w-100"> Calculer</button>
                 </form>
-                <hr class="cyber-hr">
-                <label class="form-label"> IMPORTER CSV (colonne unique, séparateur) </label>
-                <input type="file" id="csvImport" accept=".csv" class="form-control cyber-input">
-                <button id="importBtn" class="btn btn-cyber-outline mt-2 w-100"> IMPORTER </button>
+                <hr>
+                <label class="form-label"> Importer CSV (colonne unique, séparateur )</label>
+                <input type="file" id="csvImport" accept=".csv" class="form-control">
+                <button id="importBtn" class="btn btn-outline-secondary mt-2 w-100"> Importer</button>
             </div>
         </div>
-        <div class="card cyber-card">
-            <div class="card-header cyber-header"> SÉRIES SAUVEGARDÉES </div>
+        <div class="card">
+            <div class="card-header"> Séries sauvegardées</div>
             <div class="card-body">
-                <ul class="list-group cyber-list">
+                <input type="text" id="searchSeries" placeholder=" Rechercher..." class="form-control mb-2">
+                <ul class="list-group" id="seriesList">
                     {% for series in saved_series %}
-                    <li class="list-group-item cyber-list-item d-flex justify-content-between">
-                        <span>{{ series.name }} <small>({{ series.get_variable_type_display }})</small></span>
-                        <a href="?load={{ series.id }}" class="btn btn-sm btn-cyber-outline">CHARGER</a>
+                    <li class="list-group-item d-flex justify-content-between align-items-center series-item">
+                        <span>{{ series.name }} <small class="text-muted">({{ series.get_variable_type_display }})</small></span>
+                        <a href="?load={{ series.id }}" class="btn btn-sm btn-outline-secondary">Charger</a>
                     </li>
                     {% empty %}
-                    <li class="list-group-item cyber-list-item">Aucune série sauvegardée.</li>
+                    <li class="list-group-item text-muted">Aucune série sauvegardée.</li>
                     {% endfor %}
                 </ul>
+                <!-- Pagination -->
+                {% if saved_series.has_other_pages %}
+                <nav class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        {% if saved_series.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ saved_series.previous_page_number }}">Précédente</a></li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">Page {{ saved_series.number }} sur {{ saved_series.paginator.num_pages }}</span></li>
+                        {% if saved_series.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ saved_series.next_page_number }}">Suivante</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
             </div>
         </div>
     </div>
     <div class="col-md-8">
         {% if results %}
             {% if results.error %}
-                <div class="alert alert-danger cyber-alert">{{ results.error }}</div>
+                <div class="alert alert-danger">{{ results.error }}</div>
             {% else %}
                 <div id="results">
-                    <h3 class="cyber-title"> RÉSULTATS STATISTIQUES </h3>
+                    <h3>Résultats statistiques</h3>
                     <div class="table-responsive">
-                        <table class="table cyber-table" id="statTable">
+                        <table class="table table-bordered" id="statTable">
                             <thead>
-                                <tr>
-                                    <th>Modalité</th><th>Effectif</th><th>Fréquence</th>
-                                    <th>Fréquence cumulée croissante</th><th>Fréquence cumulée décroissante</th>
-                                </tr>
+                                <tr><th>Modalité</th><th>Effectif</th><th>Fréquence</th><th>Fréquence cumulée croissante</th><th>Fréquence cumulée décroissante</th></tr>
                             </thead>
                             <tbody>
                                 {% for row in results.table %}
-                                <tr>
-                                    <td>{{ row.modality }}</td>
-                                    <td>{{ row.count }}</td>
-                                    <td>{{ row.frequency|floatformat:3 }}</td>
-                                    <td>{{ row.cumulative_freq|floatformat:3 }}</td>
-                                    <td>{{ row.cumulative_freq_desc|floatformat:3 }}</td>
-                                </tr>
+                                <tr><td>{{ row.modality }}</td><td>{{ row.count }}</td><td>{{ row.frequency|floatformat:3 }}</td><td>{{ row.cumulative_freq|floatformat:3 }}</td><td>{{ row.cumulative_freq_desc|floatformat:3 }}</td></tr>
                                 {% endfor %}
                             </tbody>
                             <tfoot><tr><th colspan="5">Total : {{ results.total }}</th></tr></tfoot>
                         </table>
                     </div>
-                    <div class="pagination">
-    {% if saved_series.has_previous %}
-        <a href="?page=1">&laquo; première</a>
-        <a href="?page={{ saved_series.previous_page_number }}">précédente</a>
-    {% endif %}
-    <span>Page {{ saved_series.number }} sur {{ saved_series.paginator.num_pages }}</span>
-    {% if saved_series.has_next %}
-        <a href="?page={{ saved_series.next_page_number }}">suivante</a>
-        <a href="?page={{ saved_series.paginator.num_pages }}">dernière &raquo;</a>
-    {% endif %}
-</div>
-<div class="card-body">
-    <input type="text" id="searchSeries" placeholder="Rechercher une série..." class="form-control cyber-input mb-2">
-    <ul class="list-group cyber-list" id="seriesList">
-        {% for series in saved_series %}
-        <li class="list-group-item cyber-list-item d-flex justify-content-between">
-            <span>{{ series.name }} <small>({{ series.get_variable_type_display }})</small></span>
-            <a href="?load={{ series.id }}" class="btn btn-sm btn-cyber-outline">CHARGER</a>
-        </li>
-        {% empty %}
-        <li class="list-group-item cyber-list-item">Aucune série sauvegardée.</li>
-        {% endfor %}
-    </ul>
-</div>
-                    <div class="row">
+                    <div class="row mt-4">
                         <div class="col-md-6"><canvas id="barChart" width="400" height="300"></canvas></div>
                         <div class="col-md-6"><canvas id="pieChart" width="400" height="300"></canvas></div>
                     </div>
-                    <div class="mt-3 cyber-panel">
-                        <h5> ÉDITEUR DE DONNÉES </h5>
-                        <textarea id="dataEditor" rows="3" class="form-control cyber-input">{{ current_data }}</textarea>
-                        <button id="updateDataBtn" class="btn btn-cyber-outline mt-2">⟳ METTRE À JOUR </button>
+                    <div class="mt-4">
+                        <h5> Éditeur de données</h5>
+                        <textarea id="dataEditor" rows="3" class="form-control">{{ current_data }}</textarea>
+                        <button id="updateDataBtn" class="btn btn-primary mt-2">⟳ Mettre à jour</button>
                     </div>
-                    <div class="mt-3 d-flex flex-wrap gap-2">
-                        <button id="exportPdfBtn" class="btn btn-cyber"> PDF </button>
-                        <button id="exportImageBtn" class="btn btn-cyber"> PNG </button>
-                       <a href="{% url 'export_csv' %}?data={{ current_data|urlencode }}&type={{ var_type }}" class="btn btn-cyber-outline"> EXPORT CSV </a>
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
+                        <button id="exportPdfBtn" class="btn btn-success"> PDF</button>
+                        <button id="exportImageBtn" class="btn btn-info"> PNG</button>
+                        <a href="{% url 'export_csv' %}?data={{ current_data|urlencode }}&type={{ var_type }}" class="btn btn-secondary"> Export CSV</a>
+                        <form method="post" style="display: inline;">
                             {% csrf_token %}
-    <input type="hidden" name="name" value="{{ form.series_name.value|default:'Série sans nom' }}">
-    <input type="hidden" name="variable_type" value="{{ var_type }}">
-    <input type="hidden" name="raw_data" value="{{ current_data }}">
-    <button type="submit" name="save" class="btn btn-cyber-outline">SAUVEGARDER</button>
-     <input type="text" id="searchSeries" placeholder="Rechercher une série..." class="form-control cyber-input mb-2">
-</form>
+                            <input type="hidden" name="name" value="{{ form.series_name.value|default:'Série sans nom' }}">
+                            <input type="hidden" name="variable_type" value="{{ var_type }}">
+                            <input type="hidden" name="raw_data" value="{{ current_data }}">
+                            <button type="submit" name="save" class="btn btn-warning"> Sauvegarder</button>
+                        </form>
                     </div>
                 </div>
             {% endif %}
@@ -117,32 +99,88 @@
 <script>
 function getChartData() {
     let modalities = [], counts = [], frequencies = [];
-    document.querySelectorAll('#statTable tbody tr').forEach(row => {
+    let rows = document.querySelectorAll('#statTable tbody tr');
+    if (rows.length === 0) return null;
+    rows.forEach(row => {
         let cells = row.cells;
         modalities.push(cells[0].innerText);
         counts.push(parseFloat(cells[1].innerText));
-        frequencies.push(parseFloat(cells[2].innerText.replace(',', '.')));
+        let freqText = cells[2].innerText.replace(',', '.');
+        frequencies.push(parseFloat(freqText));
     });
     return { modalities, counts, frequencies };
 }
-if (document.getElementById('statTable')) {
+
+function initCharts() {
     let data = getChartData();
-    let ctxBar = document.getElementById('barChart').getContext('2d');
+    if (!data) {
+        console.log("Tableau #statTable non trouvé ou vide – les graphiques ne seront pas créés.");
+        return;
+    }
+    let barCanvas = document.getElementById('barChart');
+    let pieCanvas = document.getElementById('pieChart');
+    if (!barCanvas || !pieCanvas) {
+        console.error("Canvas manquants");
+        return;
+    }
+    if (typeof Chart === 'undefined') {
+        console.error("Chart.js non chargé");
+        return;
+    }
+    // Détruire les anciens graphiques s'ils existent et si ce sont des objets Chart
+    if (window.barChart && typeof window.barChart.destroy === 'function') {
+        window.barChart.destroy();
+    }
+    if (window.pieChart && typeof window.pieChart.destroy === 'function') {
+        window.pieChart.destroy();
+    }
+
+    // Bar chart
+    let ctxBar = barCanvas.getContext('2d');
     window.barChart = new Chart(ctxBar, {
-        type: 'bar', data: { labels: data.modalities, datasets: [{ label: 'Effectifs', data: data.counts, backgroundColor: '#00ffff', borderColor: '#0ff' }] },
-        options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Effectifs', color: '#0ff' } } }, plugins: { zoom: { zoom: { wheel: { enabled: true }, mode: 'xy' }, pan: { enabled: true } } } }
+        type: 'bar',
+        data: { labels: data.modalities, datasets: [{ label: 'Effectifs', data: data.counts, backgroundColor: '#0d6efd' }] },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Effectifs' } } },
+            plugins: { zoom: { zoom: { wheel: { enabled: true }, mode: 'xy', speed: 0.1 }, pan: { enabled: true } } }
+        }
     });
-    let ctxPie = document.getElementById('pieChart').getContext('2d');
+    // Pie chart
+    let ctxPie = pieCanvas.getContext('2d');
     window.pieChart = new Chart(ctxPie, {
-        type: 'pie', data: { labels: data.modalities, datasets: [{ data: data.frequencies, backgroundColor: ['#ff00ff', '#00ffff', '#ffaa00', '#00ffaa', '#aa00ff'] }] },
-        options: { responsive: true }
+        type: 'pie',
+        data: { labels: data.modalities, datasets: [{ data: data.frequencies, backgroundColor: ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0', '#9966ff', '#ff9f40'] }] },
+        options: { responsive: true, plugins: { legend: { position: 'right' } } }
     });
+    console.log("Graphiques créés avec succès");
 }
+
+// Attendre que toute la page soit chargée, puis un petit délai pour être sûr
+window.addEventListener('load', function() {
+    setTimeout(initCharts, 300);  // 300 ms pour laisser Django finir de peindre le DOM
+});
+
+// Éditeur de données
 document.getElementById('updateDataBtn')?.addEventListener('click', () => {
     let newData = document.getElementById('dataEditor').value;
-    document.querySelector('textarea[name="data"]').value = newData;
-    document.getElementById('dataForm').submit();
+    let dataField = document.querySelector('textarea[name="data"]');
+    if (dataField) {
+        dataField.value = newData;
+        document.getElementById('dataForm').submit();
+    }
 });
+
+// Filtrage des séries
+document.getElementById('searchSeries')?.addEventListener('keyup', function() {
+    let term = this.value.toLowerCase();
+    document.querySelectorAll('#seriesList .series-item').forEach(item => {
+        let text = item.innerText.toLowerCase();
+        item.style.display = text.includes(term) ? '' : 'none';
+    });
+});
+
+// Import CSV
 document.getElementById('importBtn')?.addEventListener('click', () => {
     let file = document.getElementById('csvImport').files[0];
     if (!file) { toastr.error("Sélectionnez un fichier CSV"); return; }
@@ -157,22 +195,5 @@ document.getElementById('importBtn')?.addEventListener('click', () => {
         } else toastr.error("Erreur d'import");
     });
 });
-
-// Filtre de recherche des séries
-const searchInput = document.getElementById('searchSeries');
-if (searchInput) {
-    searchInput.addEventListener('keyup', function() {
-        const searchTerm = this.value.toLowerCase();
-        const seriesItems = document.querySelectorAll('.cyber-list .cyber-list-item');
-        seriesItems.forEach(item => {
-            const text = item.innerText.toLowerCase();
-            if (text.includes(searchTerm)) {
-                item.style.display = '';
-            } else {
-                item.style.display = 'none';
-            }
-        });
-    });
-}
 </script>
 {% endblock %}
