@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card cyber-card mb-4">
+            <div class="card-header cyber-header"> SAISIE DES DONNÉES </div>
+            <div class="card-body">
+                <form method="post" id="dataForm">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-cyber w-100"> CALCULER</button>
+                </form>
+                <hr class="cyber-hr">
+                <label class="form-label"> IMPORTER CSV (colonne unique, séparateur) </label>
+                <input type="file" id="csvImport" accept=".csv" class="form-control cyber-input">
+                <button id="importBtn" class="btn btn-cyber-outline mt-2 w-100"> IMPORTER </button>
+            </div>
+        </div>
+        <div class="card cyber-card">
+            <div class="card-header cyber-header"> SÉRIES SAUVEGARDÉES </div>
+            <div class="card-body">
+                <ul class="list-group cyber-list">
+                    {% for series in saved_series %}
+                    <li class="list-group-item cyber-list-item d-flex justify-content-between">
+                        <span>{{ series.name }} <small>({{ series.get_variable_type_display }})</small></span>
+                        <a href="?load={{ series.id }}" class="btn btn-sm btn-cyber-outline">CHARGER</a>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item cyber-list-item">Aucune série sauvegardée.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        {% if results %}
+            {% if results.error %}
+                <div class="alert alert-danger cyber-alert">{{ results.error }}</div>
+            {% else %}
+                <div id="results">
+                    <h3 class="cyber-title"> RÉSULTATS STATISTIQUES </h3>
+                    <div class="table-responsive">
+                        <table class="table cyber-table" id="statTable">
+                            <thead>
+                                <tr>
+                                    <th>Modalité</th><th>Effectif</th><th>Fréquence</th>
+                                    <th>Fréquence cumulée croissante</th><th>Fréquence cumulée décroissante</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in results.table %}
+                                <tr>
+                                    <td>{{ row.modality }}</td>
+                                    <td>{{ row.count }}</td>
+                                    <td>{{ row.frequency|floatformat:3 }}</td>
+                                    <td>{{ row.cumulative_freq|floatformat:3 }}</td>
+                                    <td>{{ row.cumulative_freq_desc|floatformat:3 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot><tr><th colspan="5">Total : {{ results.total }}</th></tr></tfoot>
+                        </table>
+                    </div>
+                    <div class="pagination">
+    {% if saved_series.has_previous %}
+        <a href="?page=1">&laquo; première</a>
+        <a href="?page={{ saved_series.previous_page_number }}">précédente</a>
+    {% endif %}
+    <span>Page {{ saved_series.number }} sur {{ saved_series.paginator.num_pages }}</span>
+    {% if saved_series.has_next %}
+        <a href="?page={{ saved_series.next_page_number }}">suivante</a>
+        <a href="?page={{ saved_series.paginator.num_pages }}">dernière &raquo;</a>
+    {% endif %}
+</div>
+<div class="card-body">
+    <input type="text" id="searchSeries" placeholder="Rechercher une série..." class="form-control cyber-input mb-2">
+    <ul class="list-group cyber-list" id="seriesList">
+        {% for series in saved_series %}
+        <li class="list-group-item cyber-list-item d-flex justify-content-between">
+            <span>{{ series.name }} <small>({{ series.get_variable_type_display }})</small></span>
+            <a href="?load={{ series.id }}" class="btn btn-sm btn-cyber-outline">CHARGER</a>
+        </li>
+        {% empty %}
+        <li class="list-group-item cyber-list-item">Aucune série sauvegardée.</li>
+        {% endfor %}
+    </ul>
+</div>
+                    <div class="row">
+                        <div class="col-md-6"><canvas id="barChart" width="400" height="300"></canvas></div>
+                        <div class="col-md-6"><canvas id="pieChart" width="400" height="300"></canvas></div>
+                    </div>
+                    <div class="mt-3 cyber-panel">
+                        <h5> ÉDITEUR DE DONNÉES </h5>
+                        <textarea id="dataEditor" rows="3" class="form-control cyber-input">{{ current_data }}</textarea>
+                        <button id="updateDataBtn" class="btn btn-cyber-outline mt-2">⟳ METTRE À JOUR </button>
+                    </div>
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                        <button id="exportPdfBtn" class="btn btn-cyber"> PDF </button>
+                        <button id="exportImageBtn" class="btn btn-cyber"> PNG </button>
+                       <a href="{% url 'export_csv' %}?data={{ current_data|urlencode }}&type={{ var_type }}" class="btn btn-cyber-outline"> EXPORT CSV </a>
+                            {% csrf_token %}
+    <input type="hidden" name="name" value="{{ form.series_name.value|default:'Série sans nom' }}">
+    <input type="hidden" name="variable_type" value="{{ var_type }}">
+    <input type="hidden" name="raw_data" value="{{ current_data }}">
+    <button type="submit" name="save" class="btn btn-cyber-outline">SAUVEGARDER</button>
+     <input type="text" id="searchSeries" placeholder="Rechercher une série..." class="form-control cyber-input mb-2">
+</form>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getChartData() {
+    let modalities = [], counts = [], frequencies = [];
+    document.querySelectorAll('#statTable tbody tr').forEach(row => {
+        let cells = row.cells;
+        modalities.push(cells[0].innerText);
+        counts.push(parseFloat(cells[1].innerText));
+        frequencies.push(parseFloat(cells[2].innerText.replace(',', '.')));
+    });
+    return { modalities, counts, frequencies };
+}
+if (document.getElementById('statTable')) {
+    let data = getChartData();
+    let ctxBar = document.getElementById('barChart').getContext('2d');
+    window.barChart = new Chart(ctxBar, {
+        type: 'bar', data: { labels: data.modalities, datasets: [{ label: 'Effectifs', data: data.counts, backgroundColor: '#00ffff', borderColor: '#0ff' }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Effectifs', color: '#0ff' } } }, plugins: { zoom: { zoom: { wheel: { enabled: true }, mode: 'xy' }, pan: { enabled: true } } } }
+    });
+    let ctxPie = document.getElementById('pieChart').getContext('2d');
+    window.pieChart = new Chart(ctxPie, {
+        type: 'pie', data: { labels: data.modalities, datasets: [{ data: data.frequencies, backgroundColor: ['#ff00ff', '#00ffff', '#ffaa00', '#00ffaa', '#aa00ff'] }] },
+        options: { responsive: true }
+    });
+}
+document.getElementById('updateDataBtn')?.addEventListener('click', () => {
+    let newData = document.getElementById('dataEditor').value;
+    document.querySelector('textarea[name="data"]').value = newData;
+    document.getElementById('dataForm').submit();
+});
+document.getElementById('importBtn')?.addEventListener('click', () => {
+    let file = document.getElementById('csvImport').files[0];
+    if (!file) { toastr.error("Sélectionnez un fichier CSV"); return; }
+    let formData = new FormData();
+    formData.append('csv_file', file);
+    fetch("{% url 'import_csv' %}", { method: 'POST', body: formData, headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+    .then(r => r.json()).then(data => {
+        if (data.status === 'ok') {
+            document.querySelector('textarea[name="data"]').value = data.data;
+            document.querySelector('select[name="variable_type"]').value = data.var_type;
+            document.getElementById('dataForm').submit();
+        } else toastr.error("Erreur d'import");
+    });
+});
+
+// Filtre de recherche des séries
+const searchInput = document.getElementById('searchSeries');
+if (searchInput) {
+    searchInput.addEventListener('keyup', function() {
+        const searchTerm = this.value.toLowerCase();
+        const seriesItems = document.querySelectorAll('.cyber-list .cyber-list-item');
+        seriesItems.forEach(item => {
+            const text = item.innerText.toLowerCase();
+            if (text.includes(searchTerm)) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+}
+</script>
+{% endblock %}

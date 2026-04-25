@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+* { font-family: 'Share Tech Mono', monospace; }
+
+body {
+    transition: background 0.3s, color 0.2s;
+}
+body.light-mode {
+    background: linear-gradient(145deg, #d4d9e8 0%, #f0f2f5 100%);
+}
+body.dark-mode {
+    background: radial-gradient(circle at 20% 30%, #0a0f1a, #020408);
+}
+
+/* Cartes cyber */
+.cyber-card {
+    border: 1px solid #0ff;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 12px rgba(0,255,255,0.2);
+    transition: 0.2s;
+}
+.light-mode .cyber-card {
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 0 10px rgba(0,255,255,0.4);
+}
+.dark-mode .cyber-card {
+    background: rgba(10,20,35,0.7);
+}
+.cyber-header {
+    font-weight: bold;
+    letter-spacing: 2px;
+    border-bottom: 2px solid #0ff;
+    text-transform: uppercase;
+}
+.light-mode .cyber-header { background: #0ff10; color: #0aa; text-shadow: 0 0 2px #0ff; }
+.dark-mode .cyber-header { background: #0ff10; color: #0ff; text-shadow: 0 0 3px #0ff; }
+
+/* Boutons */
+.btn-cyber {
+    background: #0ff;
+    color: #000;
+    border: none;
+    font-weight: bold;
+    box-shadow: 0 0 8px #0ff;
+    transition: 0.2s;
+}
+.btn-cyber:hover { background: #0cc; box-shadow: 0 0 16px #0ff; transform: scale(1.02); }
+.btn-cyber-outline {
+    background: transparent;
+    border: 1px solid #0ff;
+    color: #0ff;
+}
+.btn-cyber-outline:hover { background: #0ff20; box-shadow: 0 0 6px #0ff; }
+
+/* Tableaux cyber */
+.cyber-table {
+    background: transparent;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.cyber-table th, .cyber-table td {
+    border: 1px solid #0ff;
+    padding: 8px;
+}
+.dark-mode .cyber-table th, .dark-mode .cyber-table td { border-color: #0ff; color: #0ff; }
+.light-mode .cyber-table th, .light-mode .cyber-table td { border-color: #0aa; color: #0aa; }
+
+/* Listes */
+.cyber-list-item {
+    background: transparent;
+    border-bottom: 1px dashed #0ff;
+    margin-bottom: 5px;
+}
+.dark-mode .cyber-list-item { color: #0ff; }
+.light-mode .cyber-list-item { color: #0aa; }
+
+/* Inputs */
+.cyber-input {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid #0ff;
+    color: #0ff;
+}
+.light-mode .cyber-input { background: #fff; color: #000; border-color: #0aa; }
+
+/* Titre glitch */
+.cyber-glitch {
+    font-size: 2.3rem;
+    text-shadow: 0.05em 0 0 #ff00ff, -0.05em -0.025em 0 #00ffff;
+    animation: glitch 0.4s infinite alternate;
+}
+@keyframes glitch {
+    0% { transform: skew(0deg); }
+    20% { transform: skew(2deg); text-shadow: 0.05em 0 0 #ff00ff, -0.05em -0.025em 0 #0ff; }
+    40% { transform: skew(-2deg); }
+    100% { transform: skew(0deg); }
+}
+.blink { animation: blink 1s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.cyber-hr { border-top: 1px dashed #0ff; }

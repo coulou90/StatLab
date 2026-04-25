@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Liste des séries sauvegardées</h2>
+<ul>
+    {% for s in series %}
+    <li><a href="?load={{ s.id }}">{{ s.name }}</a> ({{ s.get_variable_type_display }}) - {{ s.created_at|date:"d/m/Y H:i" }}</li>
+    {% empty %}
+    <li>Aucune série sauvegardée.</li>
+    {% endfor %}
+</ul>
+<a href="{% url 'index' %}" class="btn btn-primary">Retour</a>
+{% endblock %}
